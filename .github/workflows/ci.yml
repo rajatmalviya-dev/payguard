@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: "0.13.10"
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.12.16
+
+      - name: Verify dependency lock
+        run: uv lock --check
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check .
+
+      - name: Type checking
+        run: uv run --no-sync pyright
+
+      - name: Unit tests
+        run: >
+          uv run --no-sync pytest
+          -m "not integration and not gpu"
+          --cov=payguard
+          --cov-report=term-missing
+
+      - name: Dependency security audit
+        run: uv run --no-sync pip-audit --skip-editable
