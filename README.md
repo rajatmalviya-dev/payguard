@@ -38,6 +38,38 @@ Requires Python 3.12.16 and uv.
     uv run --no-sync pyright
     uv run --no-sync pytest
 
+
+## Document ingestion baseline
+
+The ingestion pipeline processes PCI DSS v4.0.1 and a
+fictional payment dispute policy.
+
+The initial corpus contains 1,010 deterministic chunks
+with source, version, domain, page or section metadata.
+
+Two independent local builds produced identical corpus
+and manifest files.
+
+The ingestion milestone passed 39 automated tests with
+94% branch-aware test coverage.
+
+See [ingestion baseline](docs/ingestion-baseline.md)
+for measured results and known limitations.
+
+### Build the local corpus
+
+Obtain the PCI DSS v4.0.1 PDF from the official source
+subject to applicable usage terms and place it at:
+
+    data/raw/pci-dss-v4.0.1.pdf
+
+Run:
+
+    uv run --no-sync python scripts/build_corpus.py
+
+Generated corpus files are written to `data/processed/`
+and are excluded from version control.
+
 ## Status
 
 Under active development.

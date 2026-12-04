@@ -1,0 +1,56 @@
+import pytest
+
+from payguard.cleaning import clean_pci_text, normalize_text
+
+
+def test_normalize_whitespace() -> None:
+    assert normalize_text("  Hello   world\r\n\r\n\r\n Next ") == ("Hello world\n\nNext")
+
+
+@pytest.mark.parametrize(
+    "footer",
+    [
+        "©2006 - 2024 PCI Security Standards Council, LLC. All Rights Reserved. Page 42",
+        "© 2006 - 2024 PCI Security Standards Council, LLC. All rights reserved. Page 42",
+        "© 2006 \u2013 2024 PCI Security Standards Council, LLC. "
+        "All rights reserved. Page 42 of 397",
+    ],
+)
+def test_remove_known_footer(footer: str) -> None:
+    text = f"{footer}\nImportant policy requirement."
+
+    assert clean_pci_text(text) == "Important policy requirement."
+
+
+def test_remove_repeated_title() -> None:
+    text = (
+        "Payment Card Industry Data Security Standard: "
+        "Requirements and Testing Procedures, v4.0.1 June 2024\n"
+        "Important policy requirement."
+    )
+
+    assert clean_pci_text(text) == "Important policy requirement."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Applicability Notes",
+        "Customized Approach Objective",
+        "Defined Approach Requirements",
+        "Requirements and Testing Procedures Guidance",
+        "This requirement applies only to service providers.",
+    ],
+)
+def test_preserve_meaningful_content(text: str) -> None:
+    assert clean_pci_text(text) == text
+
+
+def test_preserve_partial_title_match() -> None:
+    text = (
+        "Refer to Payment Card Industry Data Security Standard: "
+        "Requirements and Testing Procedures, v4.0.1 June 2024 "
+        "for further guidance."
+    )
+
+    assert clean_pci_text(text) == text
