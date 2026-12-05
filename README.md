@@ -70,6 +70,67 @@ Run:
 Generated corpus files are written to `data/processed/`
 and are excluded from version control.
 
+## Embedding inference baseline
+
+PayGuard uses a pinned BGE-small-en-v1.5 embedding model with local Hugging Face Transformers inference.
+
+- 33.36 million model parameters.
+- 384-dimensional, L2-normalized float32 embeddings.
+- Explicit CPU and CUDA execution.
+- Strict token-budget validation without silent truncation.
+- Separate document and query encoding methods.
+- 996 validated document chunks.
+- Zero oversized chunks.
+- Byte-for-byte reproducible corpus and manifest.
+- Independently validated CPU-only and GPU environments.
+- 82 automated tests and 93% combined branch-aware coverage.
+
+### Measured local performance
+
+| Metric | Result |
+|---|---:|
+| Full-corpus CPU embedding | 68.01 seconds median |
+| Full-corpus GPU embedding | 4.80 seconds median |
+| GPU acceleration | 14.17x |
+| GPU embedding throughput | 207.50 chunks/second |
+| Peak CUDA allocated memory | 302.77 MiB |
+| Single-query CPU embedding median | 25.65 ms |
+| Single-query CPU embedding P95 | 31.76 ms |
+| Minimum CPU/GPU paired cosine similarity | 0.9999999 |
+
+Measurements were obtained on an AMD Ryzen 5 7235HS and NVIDIA RTX 3050 Laptop GPU under WSL2.
+
+These are local embedding benchmarks, not end-to-end RAG or cloud deployment performance measurements.
+
+### Local model setup
+
+CPU environment:
+
+```bash
+uv sync --locked --extra cpu
+```
+
+GPU environment:
+
+```bash
+uv sync --locked --extra gpu
+```
+
+Download the pinned model:
+
+```bash
+uv run --no-sync python scripts/download_embedding_model.py
+```
+
+Run model integration tests:
+
+```bash
+HF_HUB_OFFLINE=1 uv run --no-sync pytest \
+    tests/integration/test_embeddings.py -v
+```
+
+See [Embedding baseline](docs/embedding-baseline.md) for benchmark methodology, numerical validation, reproducibility, dependency security and limitations.
+
 ## Status
 
 Under active development.

@@ -54,3 +54,92 @@ def test_preserve_partial_title_match() -> None:
     )
 
     assert clean_pci_text(text) == text
+
+
+@pytest.mark.parametrize(
+    "page_label",
+    ["i", "ii", "iii", "iv", "IX"],
+)
+def test_remove_roman_numeral_footer(
+    page_label: str,
+) -> None:
+    footer = (
+        f"©2006 - 2024 PCI Security Standards Council, LLC. All Rights Reserved. Page {page_label}"
+    )
+
+    text = f"{footer}\nImportant policy content."
+
+    assert clean_pci_text(text) == "Important policy content."
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "(continued)",
+        "(continued on next page)",
+        "(Continued)",
+    ],
+)
+def test_remove_standalone_continuation_marker(
+    marker: str,
+) -> None:
+    text = f"Important policy content.\n{marker}"
+
+    assert clean_pci_text(text) == "Important policy content."
+
+
+def test_preserve_meaningful_continuation_text() -> None:
+    text = "The service continued operating during review."
+
+    assert clean_pci_text(text) == text
+
+
+@pytest.mark.parametrize("page_number", [3, 4])
+def test_normalize_contents_dot_leaders(
+    page_number: int,
+) -> None:
+    text = "Example section " + "." * 150 + " 42"
+
+    assert (
+        clean_pci_text(
+            text,
+            page_number=page_number,
+        )
+        == "Example section - 42"
+    )
+
+
+def test_preserve_dot_leaders_outside_contents() -> None:
+    text = "Example content .......... 42"
+
+    assert (
+        clean_pci_text(
+            text,
+            page_number=50,
+        )
+        == text
+    )
+
+
+def test_preserve_dots_without_page_reference() -> None:
+    text = "Example content .........."
+
+    assert (
+        clean_pci_text(
+            text,
+            page_number=3,
+        )
+        == text
+    )
+
+
+def test_preserve_short_ellipsis() -> None:
+    text = "Example ... 42"
+
+    assert (
+        clean_pci_text(
+            text,
+            page_number=3,
+        )
+        == text
+    )

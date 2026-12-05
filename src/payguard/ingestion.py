@@ -40,7 +40,10 @@ def load_pci_pdf(path: Path) -> list[DocumentPage]:
     pages: list[DocumentPage] = []
 
     for page_number, page in enumerate(reader.pages, start=1):
-        text = clean_pci_text(page.extract_text() or "")
+        text = clean_pci_text(
+            page.extract_text() or "",
+            page_number=page_number,
+        )
 
         if not text:
             continue

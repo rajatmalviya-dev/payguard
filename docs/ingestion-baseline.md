@@ -71,3 +71,23 @@ External processing and redistribution permissions have
 not yet been established.
 
 This project does not provide authoritative compliance advice.
+
+## Revised preprocessing baseline
+
+The original 1,010-chunk corpus is retained as the historical ingestion baseline.
+
+Model-aware token profiling identified five oversized chunks caused by decorative table-of-contents punctuation.
+
+Targeted cleaning improvements resolved all oversized chunks while retaining all 397 PDF pages and 11 synthetic policy sections.
+
+The revised corpus contains 996 unique chunks, with a maximum encoded sequence length of 327 tokens.
+
+Source document fingerprints and chunking parameters remain unchanged.
+
+The revised corpus and its manifest were independently rebuilt and verified byte-for-byte identical.
+
+Revised corpus SHA-256:
+
+`1af900a51c5140e2442e021897e989f3018faedc89155f2a4626e26c93b29b99`
+
+See [Embedding baseline](embedding-baseline.md) for the revised preprocessing, reproducibility validation and inference measurements.
